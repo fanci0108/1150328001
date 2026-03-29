@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>愚人節小遊戲</title>
+  <style>
+    body { font-family: 'Microsoft JhengHei', Arial, sans-serif; background: #fffbe7; color: #333; text-align: center; }
+    .container { max-width: 400px; margin: 60px auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px #f7c87355; padding: 32px; }
+    h1 { color: #f7b731; }
+    .question { font-size: 1.2em; margin: 24px 0 16px; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    button { padding: 10px 0; border: none; border-radius: 6px; background: #f7b731; color: #fff; font-size: 1em; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #f57c00; }
+    .result { margin-top: 24px; font-weight: bold; font-size: 1.1em; }
+    .restart { margin-top: 32px; background: #4cd137; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>愚人節小遊戲</h1>
+    <div id="game">
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="result" id="result"></div>
+      <button class="restart" id="restart" style="display:none;">再玩一次</button>
+    </div>
+  </div>
+  <script>
+    const questions = [
+      { q: '愚人節是哪一天？', a: '4月1日', fake: '12月25日' },
+      { q: '哪一個是愚人節的傳統活動？', a: '開玩笑', fake: '吃月餅' },
+      { q: '下列哪一個是愚人節的別名？', a: '萬愚節', fake: '聖誕節' }
+    ];
+    let score = 0, current = 0;
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const resultEl = document.getElementById('result');
+    const restartBtn = document.getElementById('restart');
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function showQuestion() {
+      resultEl.textContent = '';
+      if (current >= questions.length) {
+        questionEl.textContent = `遊戲結束！你答對了 ${score} 題。`;
+        optionsEl.innerHTML = '';
+        restartBtn.style.display = 'inline-block';
+        return;
+      }
+      const q = questions[current];
+      const opts = shuffle([q.a, q.fake]);
+      questionEl.textContent = `第${current + 1}題：${q.q}`;
+      optionsEl.innerHTML = '';
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === q.a) {
+            resultEl.textContent = '答對了！';
+            score++;
+          } else {
+            resultEl.textContent = '答錯囉！';
+          }
+          current++;
+          setTimeout(showQuestion, 900);
+        };
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    restartBtn.onclick = () => {
+      score = 0;
+      current = 0;
+      restartBtn.style.display = 'none';
+      showQuestion();
+    };
+
+    showQuestion();
+  </script>
+</body>
+</html>
